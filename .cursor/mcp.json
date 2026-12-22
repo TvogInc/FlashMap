@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "flashmap": {
+      "args": [
+        "mcp"
+      ],
+      "command": "flashmap",
+      "type": "stdio"
+    }
+  }
+}

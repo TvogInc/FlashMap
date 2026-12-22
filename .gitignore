@@ -1,0 +1,54 @@
+# Rust build output
+/target/
+*.rs.bk
+
+# Swift and Xcode build output
+.build/
+.swiftpm/
+DerivedData/
+*.dSYM/
+*.xcuserstate
+*.xcuserdatad/
+xcuserdata/
+*.app/
+
+# Temporary icon-generation assets
+/assets/FlashMap.iconset/
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Other generated build and test output
+/build/
+/dist/
+/coverage/
+node_modules/
+*.profraw
+*.profdata
+
+# Local environment and editor files
+.env
+.env.*
+!.env.example
+.idea/
+
+# Local automation and configuration backups
+.andromity/
+*.bak
+
+# Operating-system metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+
+# Temporary files and logs
+*.log
+*.tmp
+*.swp
+*.swo
+*~

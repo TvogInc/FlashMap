@@ -1,0 +1,20 @@
+[package]
+name = "flashmap-mcp"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+flashmap-core = { path = "../flashmap-core" }
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+axum = "0.8.9"
+tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros"] }
+interprocess = "2.4.11"
+futures-util = "0.3.34"
+tokio-stream = "0.1.19"
+
+[dev-dependencies]
+git2 = "0.21.0"
