@@ -2,17 +2,23 @@
 
 **FlashMap** is a sub-second, cross-platform AST and dependency-graph engine for coding agents. FlashMap MCP gives agents compressed repository context, symbol blast-radius analysis, architectural path tracing, and recent hotspot scoring.
 
-Explore the [FlashMap product website](website/index.html) for feature highlights, measured performance, and guided installation steps. The [website documentation](website/docs.html) covers MCP tools, result coverage, paging, confidence, and troubleshooting.
+![10-second FlashMap demo: benchmark a synthetic repository and view live agent telemetry](assets/flashmap-demo.gif)
 
-Preview it locally with Python’s built-in static server:
-
-```bash
-python3 -m http.server 8000
-```
-
-Then open `http://localhost:8000/website/`.
+Explore the [FlashMap product website](https://flashmap.pages.dev/) for feature highlights, measured performance, and guided installation steps. The [website documentation](https://flashmap.pages.dev/docs.html) covers MCP tools, result coverage, paging, confidence, and troubleshooting.
 
 ## Quickstart
+
+### Install a prebuilt CLI
+
+Download a binary for macOS (Apple Silicon or Intel), Linux x86_64, or Windows x64 from the [latest GitHub release](https://github.com/TvogInc/FlashMap/releases/latest). macOS users can install with Homebrew:
+
+```bash
+brew install TvogInc/flashmap/flashmap
+```
+
+The CLI binaries require no Rust toolchain. The desktop app installers below still build the app from source.
+
+### Build from source
 
 From the FlashMap checkout root, with Rust/Cargo installed:
 
@@ -48,7 +54,7 @@ Try a real source-backed Go request-flow trace:
 python3 examples/run-trace-demo.py
 ```
 
-The demo builds the CLI if needed and calls FlashMap’s MCP tool against a small Go route → handler → storage example. Go tracing includes calls, registrations, wrappers, and explicit dispatch boundaries. Rust, Python, TypeScript, and JavaScript resolve unique same-file calls and selected cross-file direct calls through explicit imports; dynamic dispatch remains unresolved. GitHub release downloads are CLI-only; desktop apps are installed from source with the OS-specific installer scripts below.
+The demo builds the CLI if needed and calls FlashMap’s MCP tool against a small Go route → handler → storage example. The release binaries are CLI-only; desktop apps are installed from source with the OS-specific installer scripts below.
 
 Example output:
 
@@ -97,7 +103,12 @@ Repeated source-graph measurements on the same Apple M5 checkout (three independ
 | Current checkout | 208.627 ms | 48.109 ms | 0.305 s / 71.2 MiB | 49 / 49 supported source files, complete |
 | [Kubernetes master `6554a3a`](https://github.com/kubernetes/kubernetes/tree/6554a3ac262b52ce0a369cb8174d03077ce36c17) | 1,294.408 ms | — | 1.961 s / 566.0 MiB | 18,399 indexed files; index-only |
 
+<details>
+<summary>Large-repository benchmark caveats</summary>
+
 The Kubernetes index run used a temporary source snapshot of the recorded public commit; no source was added to this repository. A full source-graph attempt on that snapshot was stopped before completion after resident memory reached approximately 1.9 GiB, so it has no verified graph timing or coverage result. `--index-only` skips lazy source-graph construction, which can be substantially more expensive on large repositories. The source-graph fixture contains functions and is distinct from the legacy 800 ms index-only SLA workload above. Synthetic results do not substitute for benchmarks on representative large monorepositories.
+
+</details>
 
 Warm MCP latency on this checkout (one warm-up request, then 100 sequential requests per tool over local stdio):
 
@@ -127,14 +138,21 @@ FlashMap is a local Rust MCP server that builds an AST-backed dependency graph, 
 
 ## MCP tools
 
-- `get_source_graph_status`
-- `get_repo_architecture`
-- `get_symbol_blast_radius`
-- `inspect_compressed_files`
-- `find_architectural_path`
-- `find_request_entrypoints`
-- `trace_request_flow`
-- `get_recent_hotspots`
+| Tool | What it does |
+|---|---|
+| `get_source_graph_status` | Check source-graph progress, file coverage, and build errors. |
+| `get_repo_architecture` | Get repository structure, ranked files, and compact context. |
+| `inspect_compressed_files` | Inspect selected files or symbol bodies within a token budget. |
+| `get_symbol_blast_radius` | Find callers, dependents, and candidate implementers. |
+| `find_architectural_path` | Trace source-backed paths between symbols. |
+| `find_request_entrypoints` | Locate supported Go routes and their handlers. |
+| `trace_request_flow` | Trace a request path with optional impact and hotspot summaries. |
+| `get_recent_hotspots` | Rank files by recent Git churn and graph importance. |
+
+Results include source evidence and confidence where applicable. Large results are paged; incomplete source-graph snapshots report their status and coverage. `flashmap top` displays live daemon activity, watcher state, index refreshes, latency, and selected inspection token comparisons.
+
+<details>
+<summary>Coverage, paging, and resource limits</summary>
 
 Architecture results include language and file-role counts, top-ranked files with PageRank score components, index freshness, and a compact summary. Ranking can omit test, generated, or vendored files while retaining the default all-role view. File inspection accepts repository-relative or absolute paths. Blast-radius results separate source-resolved callers, candidate implementers, reverse-import dependents, and low-confidence lexical-only matches. Hotspot reports explain when ranking is unavailable and can be scoped to paths, symbols, or a request trace.
 
@@ -147,6 +165,8 @@ Query outputs include index time and Git revision/status when available. `get_re
 `get_symbol_blast_radius` reports Go-resolved callers and unique same-file or explicitly imported cross-file direct calls in Rust, Python, TypeScript, and JavaScript separately from unverified interface implementer candidates, reverse-import dependents, and low-confidence lexical-only matches. Generated and vendored files are excluded from default lists and remain visible in category counts. `get_recent_hotspots` accepts file/directory `paths` and/or `symbols` (combined as a union), excludes generated and vendored files by default, and supports explicit inclusion flags. Both impact and hotspot results have page offsets and continuation fields. Hotspot reports return at most 25 files per page. MCP tool content has a 64,000-byte safety limit; over-limit calls return a recoverable error directing clients to narrow or page the request. Hotspots report `no_git_history`, `history_unavailable`, `no_commits_in_window`, `no_qualifying_files`, or ranked files; include analyzed commit count, base/head revisions, scope resolution, score components, sparse-history confidence (fewer than 10 commits), and a clear dirty-index confidence note. MCP queries use immutable index snapshots; refresh builds a replacement before swapping it in, so readers can finish against the previous snapshot.
 
 `flashmap top` reads live telemetry from the local HTTP daemon (`flashmap daemon --port 7432`): active/total tool calls, last/average latency, watcher state, successful index refreshes, and cumulative inspection token comparisons. Savings are the non-negative difference between the exact `cl100k_base` token counts for the selected raw source files and the serialized inspection JSON; the HUD reports the compared source/response totals and number of inspections. This is a tokenizer-based estimate, not a downstream model's actual billed or consumed tokens; non-inspection tools are not included. Before any successful inspection, savings remain unavailable. The watcher debounces source-file and dependency-manifest changes, builds a replacement `RepositoryIndex` off the request path, and swaps the immutable snapshot after a successful build. Watcher or refresh failures are reported in telemetry and stderr.
+
+</details>
 
 Resources:
 

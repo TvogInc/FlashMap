@@ -20,19 +20,19 @@ jobs:
           - name: macOS arm64 CLI
             os: macos-latest
             target: aarch64-apple-darwin
-            artifact: flashmap-cli-macos-arm64
+            artifact: flashmap-macos-arm64
           - name: macOS x64 CLI
             os: macos-latest
             target: x86_64-apple-darwin
-            artifact: flashmap-cli-macos-x64
+            artifact: flashmap-macos-x86_64
           - name: Linux x64 CLI
             os: ubuntu-latest
             target: x86_64-unknown-linux-musl
-            artifact: flashmap-cli-linux-x64
+            artifact: flashmap-linux-x86_64
           - name: Windows x64 CLI
             os: windows-latest
             target: x86_64-pc-windows-msvc
-            artifact: flashmap-cli-windows-x64.exe
+            artifact: flashmap-windows-x64.exe
 
     steps:
       - uses: actions/checkout@v4
@@ -72,12 +72,14 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      - name: Create checksums
+        run: cd dist && sha256sum * > SHA256SUMS
       - uses: softprops/action-gh-release@v2
         with:
           files: dist/*
           body: |
-            ## Release assets
+            ## CLI downloads
 
-            These downloads are prebuilt **FlashMap CLI binaries only**. They do not include the macOS menu bar or Windows/Linux tray application bundles.
+            This release includes prebuilt FlashMap CLI binaries for macOS arm64 and x86_64, Linux x86_64 (musl), and Windows x64. Verify downloads with `SHA256SUMS`.
 
-            To install the desktop app, use `install.sh` on macOS/Linux or `install.ps1` on Windows from a source checkout. See the README for prerequisites and platform-specific instructions.
+            These binaries do not include the macOS menu bar or Windows/Linux tray app bundles. Desktop apps are installed from source with `install.sh` on macOS/Linux or `install.ps1` on Windows; see the README for prerequisites.
