@@ -10,7 +10,7 @@ Explore the [FlashMap product website](https://flashmap.pages.dev/) for feature 
 
 ### Install a prebuilt CLI
 
-Download a binary for macOS (Apple Silicon), Linux x86_64, or Windows x64 from the [latest GitHub release](https://github.com/TvogInc/FlashMap/releases/latest). macOS users can install with Homebrew:
+Download a binary for macOS (Apple Silicon), Linux x86_64, or Windows x64 from the [latest GitHub release](https://github.com/TvogInc/FlashMap/releases/latest). macOS and Linux users can install with Homebrew:
 
 ```bash
 brew install TvogInc/flashmap/flashmap
