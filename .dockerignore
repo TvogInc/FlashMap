@@ -1,0 +1,13 @@
+.git
+.github
+.vscode
+.cursor
+.mcp.json*
+homebrew-flashmap
+macos
+target
+**/target
+website
+assets
+*.bak
+.DS_Store

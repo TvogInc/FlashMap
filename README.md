@@ -2,6 +2,8 @@
 
 **FlashMap** is a sub-second, cross-platform AST and dependency-graph engine for coding agents. FlashMap MCP gives agents compressed repository context, symbol blast-radius analysis, architectural path tracing, and recent hotspot scoring.
 
+[View FlashMap on Glama](https://glama.ai/mcp/servers/TvogInc/FlashMap).
+
 ![10-second FlashMap demo: benchmark a synthetic repository and view live agent telemetry](assets/flashmap-demo.gif)
 
 Explore the [FlashMap product website](https://flashmap.pages.dev/) for feature highlights, measured performance, and guided installation steps. The [website documentation](https://flashmap.pages.dev/docs.html) covers MCP tools, result coverage, paging, confidence, and troubleshooting.
@@ -16,7 +18,22 @@ Download a binary for macOS (Apple Silicon), Linux x86_64, or Windows x64 from t
 brew install flashmap
 ```
 
-The CLI binaries require no Rust toolchain. The desktop app installers below still build the app from source.
+The CLI binaries and macOS app Cask require no Rust toolchain. The Linux and Windows desktop app installers below build the app from source.
+
+On Apple Silicon Macs running macOS 14 or later, install the desktop app into `/Applications` with the Homebrew Cask:
+
+```bash
+brew install --cask flashmap
+```
+
+### Run the MCP server in Docker
+
+The image serves MCP over standard input/output and analyzes the mounted repository:
+
+```bash
+docker build -t flashmap-mcp .
+docker run --rm -i -v "$PWD:/workspace:ro" flashmap-mcp
+```
 
 ### Build from source
 
@@ -54,7 +71,7 @@ Try a real source-backed Go request-flow trace:
 python3 examples/run-trace-demo.py
 ```
 
-The demo builds the CLI if needed and calls FlashMap’s MCP tool against a small Go route → handler → storage example. The release binaries are CLI-only; desktop apps are installed from source with the OS-specific installer scripts below.
+The demo builds the CLI if needed and calls FlashMap’s MCP tool against a small Go route → handler → storage example. The release workflow packages CLI binaries and a prebuilt macOS app bundle. Linux and Windows desktop apps are installed from source with the OS-specific installer scripts below.
 
 Example output:
 

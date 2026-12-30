@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: macOS arm64 CLI
+          - name: macOS arm64 CLI and app
             os: macos-latest
             target: aarch64-apple-darwin
             artifact: flashmap-macos-arm64
@@ -54,6 +54,19 @@ jobs:
             cp "target/${{ matrix.target }}/release/flashmap" "dist/${{ matrix.artifact }}"
           fi
 
+      - name: Package macOS application
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          swift build --package-path macos/FlashMapHUD -c release
+          FLASHMAP_MACOS_APP_BINARY="$PWD/macos/FlashMapHUD/.build/release/FlashMap" \
+            "target/${{ matrix.target }}/release/flashmap" install --app
+          test -x "$HOME/Applications/FlashMap.app/Contents/MacOS/FlashMap"
+          test -x "$HOME/Applications/FlashMap.app/Contents/MacOS/FlashMapCLI"
+          ditto -c -k --sequesterRsrc --keepParent \
+            "$HOME/Applications/FlashMap.app" \
+            "dist/FlashMap-macos-arm64-app.zip"
+
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
@@ -74,8 +87,8 @@ jobs:
         with:
           files: dist/*
           body: |
-            ## CLI downloads
+            ## Downloads
 
             This release includes prebuilt FlashMap CLI binaries for macOS arm64 and x86_64, Linux x86_64 (musl), and Windows x64. Verify downloads with `SHA256SUMS`.
 
-            These binaries do not include the macOS menu bar or Windows/Linux tray app bundles. Desktop apps are installed from source with `install.sh` on macOS/Linux or `install.ps1` on Windows; see the README for prerequisites.
+            The macOS arm64 app bundle is available as `FlashMap-macos-arm64-app.zip`; install it to `/Applications` with `brew install --cask flashmap`. Linux and Windows desktop apps are installed from source with `install.sh` or `install.ps1`; see the README for prerequisites.
