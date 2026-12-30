@@ -13,7 +13,7 @@ Explore the [FlashMap product website](https://flashmap.pages.dev/) for feature 
 Download a binary for macOS (Apple Silicon), Linux x86_64, or Windows x64 from the [latest GitHub release](https://github.com/TvogInc/FlashMap/releases/latest). macOS and Linux users can install with Homebrew:
 
 ```bash
-brew install TvogInc/flashmap/flashmap
+brew install flashmap
 ```
 
 The CLI binaries require no Rust toolchain. The desktop app installers below still build the app from source.
